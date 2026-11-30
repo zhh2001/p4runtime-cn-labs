@@ -114,7 +114,7 @@ def main() -> int:
             )
             print("pipeline、两条路由和两个 meter cell 已配置。")
             if not args.no_wait:
-                input("请在 Mininet 中执行 h1 ping -c 5 h2，然后回车读取资源：")
+                input("请在 P4Net 中执行 h1 ping h2 5，然后回车读取资源：")
             print_resources(client)
     except grpc.RpcError as error:
         print(f"gRPC 失败：{error.code().name}: {error.details()}", file=sys.stderr)

@@ -17,10 +17,10 @@ make controller LAB=07 ELECTION_ID=0,2 \
   CONTROLLER_ARGS="--name primary --install-pipeline"
 ```
 
-回到 Mininet：
+回到 P4Net：
 
 ```text
-mininet> h1 ping -c 3 10.0.0.2
+p4net> h1 ping 10.0.0.2 3
 ```
 
 拓扑已预置静态 ARP，所以每个 ICMP request 和 reply 都会走一次 PacketIn，再由 controller 发 PacketOut。primary 终端会打印 ingress port、egress port 和 punt reason。
@@ -45,10 +45,10 @@ make controller LAB=07 ELECTION_ID=0,1 \
 接管成功后，backup 会 INSERT 再 DELETE 一条测试表项，确认 Write 权限已经转移。再次执行：
 
 ```text
-mininet> h1 ping -c 3 10.0.0.2
+p4net> h1 ping 10.0.0.2 3
 ```
 
-流量应恢复，由原 backup 打印 PacketIn/PacketOut。结束时退出两个 controller，再在 Mininet 输入 `exit`。
+流量应恢复，由原 backup 打印 PacketIn/PacketOut。结束时退出 controller，再在 P4Net 中输入 `exit`。
 
 BMv2 1.15 的 Capabilities 声明 API 1.3.0，它在这里会直接返回 `OK`，先把仍在线的 `(0, 1)` 提升为 primary。这和 v1.5 的历史最高 ID 规则不同。脚本同时接受 `NOT_FOUND` 与这个旧行为，但无论收到哪一种通知，都会先把 election ID 更新到 `(0, 3)` 再恢复实验。
 

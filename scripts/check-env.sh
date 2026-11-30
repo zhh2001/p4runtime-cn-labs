@@ -6,13 +6,15 @@ required=(
   p4c
   p4c-bm2-ss
   simple_switch_grpc
-  mn
+  mount
+  unshare
   python3
   protoc
   make
   ip
   ping
   tcpdump
+  timeout
   sudo
 )
 
@@ -41,11 +43,14 @@ echo
 echo "版本摘要"
 printf '  p4c:     %s\n' "$(p4c --version 2>/dev/null | head -n 1 || echo 未安装)"
 printf '  BMv2:    %s\n' "$(simple_switch_grpc --version 2>/dev/null | head -n 1 || echo 未安装)"
-mininet_version=$(mn --version 2>/dev/null | head -n 1)
-if [[ -z "$mininet_version" ]] && command -v dpkg-query >/dev/null 2>&1; then
-  mininet_version=$(dpkg-query -W -f='${Version}' mininet 2>/dev/null || true)
+repo_root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+p4net_python="$repo_root/.venv-p4net/bin/python"
+if [[ -x "$p4net_python" ]]; then
+  p4net_version=$("$p4net_python" -c 'from importlib.metadata import version; print(version("p4net"))' 2>/dev/null)
+else
+  p4net_version=
 fi
-printf '  Mininet: %s\n' "${mininet_version:-未知}"
+printf '  P4Net:   %s\n' "${p4net_version:-请运行 make setup}"
 printf '  Python:  %s\n' "$(python3 --version 2>/dev/null || echo 未安装)"
 printf '  protoc:  %s\n' "$(protoc --version 2>/dev/null || echo 未安装)"
 
@@ -56,4 +61,4 @@ if (( missing != 0 )); then
 fi
 
 echo
-echo "基础环境可用。"
+echo "系统工具可用。"

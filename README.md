@@ -18,7 +18,7 @@
 6. 使用 ActionProfile、ECMP 和 multicast；
 7. 收发 PacketIn、PacketOut，并观察两个 controller 之间的 arbitration。
 
-代码以 Ubuntu 24.04、Mininet 和 BMv2 `simple_switch_grpc` 为主要环境。协议语义以 [P4Runtime v1.5.0](https://p4lang.github.io/p4runtime/spec/v1.5.0/P4Runtime-Spec.html) 为准。如果 BMv2 暂时不支持某项新能力，正文会直接标出来。
+代码以 Ubuntu 24.04、P4Net 和 BMv2 `simple_switch_grpc` 为主要环境。协议语义以 P4Runtime v1.5.0 为准。如果 BMv2 暂时不支持某项新能力，正文会直接标出来。
 
 ## 开始之前
 
@@ -33,7 +33,7 @@ make check-env
 - Ubuntu 24.04
 - P4 compiler 1.2.5.x
 - BMv2 1.15.x
-- Mininet 2.3.x
+- P4Net 1.12.0
 - Python 3.12
 
 详细说明见[环境准备](docs/setup.md)。如果你已经有一套能运行 P4 官方 tutorials 的环境，通常不需要重复安装。
@@ -47,13 +47,13 @@ make inspect LAB=01
 
 实验正文见 [Pipeline 与 P4Info](labs/01-pipeline/README.md)。这一章只编译和观察文件，还不会启动交换机，也不需要 `sudo`。
 
-准备进入 Shell 实验时，先创建它自己的 Python 环境：
+进入实验 02 前，先准备 P4Net、P4Runtime Shell 和 Python controller 的环境：
 
 ```bash
 make setup
 ```
 
-然后按 [P4Runtime Shell 与 TableEntry](labs/02-table-entry/README.md) 中的双终端步骤启动 Mininet、安装 pipeline，并写入第一组转发表项。
+然后按 [P4Runtime Shell 与 TableEntry](labs/02-table-entry/README.md) 中的双终端步骤启动 P4Net 拓扑、安装 pipeline，并写入第一组转发表项。P4Net 以外部控制器模式启动 BMv2，每个实验通过 Shell 或 Python controller 安装自己的 pipeline。
 
 完成 Shell 实验后，可以在[自己建立 P4Runtime session](labs/03-python-client/README.md)中改用 1.5.0 Python bindings，观察 arbitration、Capabilities 和 pipeline RPC 的实际消息流。
 
@@ -79,7 +79,7 @@ make setup
 make check
 ```
 
-它会重新编译全部 P4 程序、运行 Python 单元测试、检查脚本语法和仓库内 Markdown 链接。GitHub Actions 另用固定的 `p4lang/p4c:1.2.5.13` 编译，并检查外部链接；需要 root 权限的 Mininet smoke test 只在本机运行。
+它会重新编译全部 P4 程序、运行 Python 单元测试、检查脚本语法和仓库内 Markdown 链接。GitHub Actions 另用固定的 `p4lang/p4c:1.2.5.13` 编译，并检查 P4Net 拓扑与外部链接。需要 root 权限的拓扑运行验证在本机进行。
 
 ## 许可
 

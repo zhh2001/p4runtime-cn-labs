@@ -3,6 +3,7 @@ SHELL := /usr/bin/env bash
 LAB ?= 01
 ELECTION_ID ?= 0,1
 CONTROLLER_ARGS ?=
+RUN_ARGS ?=
 LAB_DIR := $(firstword $(wildcard labs/$(LAB)-*))
 LAB_NAME := $(notdir $(LAB_DIR))
 P4_SOURCE := $(LAB_DIR)/main.p4
@@ -11,30 +12,33 @@ TOPOLOGY := $(LAB_DIR)/topology.py
 CONTROLLER := $(LAB_DIR)/controller.py
 P4C ?= p4c-bm2-ss
 
-.PHONY: help setup shell-env python-env check-env require-lab require-topology require-controller build inspect run shell controller stop clean test check
+.PHONY: help setup shell-env python-env p4net-env check-env require-lab require-topology require-controller build inspect run shell controller stop clean test check
 
 help:
 	@echo "可用命令："
 	@echo "  make check-env  检查本机 P4 实验工具"
-	@echo "  make setup      准备基础工具和 P4Runtime Shell"
+	@echo "  make setup      检查基础工具并准备三个 Python 环境"
 	@echo "  make build LAB=01    编译指定实验"
 	@echo "  make inspect LAB=01  查看 P4Info 对象"
-	@echo "  sudo make run LAB=02 启动 Mininet 与 BMv2"
+	@echo "  sudo make run LAB=02 启动 P4Net 拓扑与 BMv2"
 	@echo "  make shell LAB=02    连接 P4Runtime Shell"
 	@echo "  make controller LAB=03 运行 Python controller"
-	@echo "  sudo make stop       清理 Mininet"
+	@echo "  sudo make stop       停止本仓库正在运行的实验"
 	@echo "  make clean      删除编译产物"
 	@echo "  make test       运行 Python 单元测试"
 	@echo "  make check      运行当前阶段的静态检查"
 
-setup: check-env shell-env python-env
-	@echo "基础工具和两个 Python 环境已经就绪。"
+setup: check-env shell-env python-env p4net-env
+	@echo "基础工具和三个 Python 环境已经就绪。"
 
 shell-env:
 	@./scripts/setup-shell-env.sh
 
 python-env:
 	@./scripts/setup-python-env.sh
+
+p4net-env:
+	@./scripts/setup-p4net-env.sh
 
 check-env:
 	@./scripts/check-env.sh
@@ -47,7 +51,7 @@ require-lab:
 
 require-topology: require-lab
 	@if [[ ! -f "$(TOPOLOGY)" ]]; then \
-		echo "LAB=$(LAB) 还没有可运行的 Mininet 拓扑。" >&2; \
+		echo "LAB=$(LAB) 还没有可运行的 P4Net 拓扑。" >&2; \
 		exit 1; \
 	fi
 
@@ -70,10 +74,11 @@ inspect: build
 	@python3 scripts/inspect-p4info.py "$(BUILD_DIR)/p4info.txtpb"
 
 run: require-topology
-	@PYTHONDONTWRITEBYTECODE=1 python3 "$(TOPOLOGY)" \
-		--grpc-addr 127.0.0.1:9559 \
-		--device-id 1 \
-		--cpu-port 510
+	@if [[ ! -x .venv-p4net/bin/p4net ]]; then \
+		echo "缺少 .venv-p4net，请先运行 make setup。" >&2; \
+		exit 1; \
+	fi
+	@.venv-p4net/bin/python -B tools/lab_network.py run "$(TOPOLOGY)" $(RUN_ARGS)
 
 shell: build
 	@if [[ ! -x .venv-shell/bin/python ]]; then \
@@ -99,7 +104,7 @@ controller: build require-controller
 		--device-config "$(BUILD_DIR)/pipeline.json" $(CONTROLLER_ARGS)
 
 stop:
-	@mn -c
+	@python3 -B tools/lab_network.py stop
 
 clean:
 	@rm -rf build
@@ -107,10 +112,10 @@ clean:
 test: python-env
 	@.venv/bin/python -m unittest discover -s tests -v
 
-check: check-env
-	@bash -n scripts/check-env.sh scripts/setup-shell-env.sh scripts/setup-python-env.sh
+check: check-env p4net-env
+	@for script in scripts/*.sh; do bash -n "$$script" || exit; done
 	@python3 -m py_compile scripts/inspect-p4info.py scripts/check-markdown-links.py
-	@python3 -m py_compile tools/p4_mininet.py labs/02-table-entry/topology.py labs/03-python-client/topology.py labs/04-write-read/topology.py labs/05-resources/topology.py labs/06-selector-replication/topology.py labs/07-stream-arbitration/topology.py
+	@python3 -m py_compile tools/*.py labs/*/topology.py
 	@python3 -m py_compile p4rt/*.py labs/03-python-client/controller.py labs/04-write-read/controller.py labs/05-resources/controller.py labs/06-selector-replication/controller.py labs/07-stream-arbitration/controller.py tests/*.py
 	@$(MAKE) --no-print-directory inspect LAB=01 >/dev/null
 	@$(MAKE) --no-print-directory inspect LAB=02 >/dev/null

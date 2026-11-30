@@ -16,10 +16,10 @@ sudo make run LAB=04
 make controller LAB=04
 ```
 
-controller 最后会恢复完整的双向表项。回到 Mininet 验证：
+controller 最后会恢复完整的双向表项。回到 P4Net 验证：
 
 ```text
-mininet> h1 ping -c 3 h2
+p4net> h1 ping h2 3
 ```
 
 ## TableEntry builder 做了什么
@@ -86,4 +86,4 @@ controller 还会依次完成：
 
 `DELETE` 的身份由 table ID、match fields 和必要时的 priority 决定，action 内容不参与定位。实验代码为了复用同一个对象仍保留 action，BMv2 会忽略这些非 key 字段。
 
-退出 Mininet 后 forwarding state 会消失。异常退出使用 `sudo make stop`。
+在 P4Net 中输入 `exit` 后，forwarding state 随实验关闭而清除。终端不可用时使用 `sudo make stop`。

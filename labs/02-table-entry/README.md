@@ -31,7 +31,7 @@ Shell 被安装到 `.venv-shell`。当前官方 `p4runtime-shell==0.0.6` 固定�
 sudo make run LAB=02
 ```
 
-看到 Mininet prompt 后，先不要退出。可以输入一次 `h1 ping -c 1 h2`，此时不通是正常的：pipeline 尚未安装，而且也没有任何路由表项。
+看到 `p4net>` 后，输入一次 `h1 ping h2 1`，此时应显示 `FAIL`。pipeline 尚未安装。
 
 ## 3. 连接 Shell
 
@@ -97,10 +97,10 @@ route_to_h2.action["port"] = "2"
 route_to_h2.insert()
 ```
 
-回到 Mininet 终端验证：
+回到 P4Net 终端验证：
 
 ```text
-mininet> h1 ping -c 3 h2
+p4net> h1 ping h2 3
 ```
 
 现在应该能收到三次回复。只写单向 route 或漏掉一条 `allow_src`，都会让 ping 表现为不通。这也是排查控制面配置时很常见的只配了一半。
@@ -160,7 +160,7 @@ route_to_h2.insert()
 
 ## 8. 退出与清理
 
-在 Shell 中输入 `exit`，再回到 Mininet 终端输入 `exit`。如果终端被意外关闭，执行：
+在 Shell 中输入 `exit`，再回到 P4Net 终端输入 `exit`。终端不可用时可执行：
 
 ```bash
 sudo make stop

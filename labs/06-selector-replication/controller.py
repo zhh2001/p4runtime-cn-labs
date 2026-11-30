@@ -136,7 +136,7 @@ def main() -> int:
 
             print("4 个 member、group 100、multicast group 1 和 3 条表项已安装。")
             if not args.no_wait:
-                input("请在 Mininet 中完成 VIP 与组播测试，然后回车读取状态：")
+                input("请在 P4Net 中完成 VIP 与组播测试，然后回车读取状态：")
 
             print("\nselector 成员：", len(list(client.read_profile_members("backend_selector"))))
             groups = list(client.read_profile_groups("backend_selector"))

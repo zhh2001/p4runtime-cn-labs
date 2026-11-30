@@ -1,6 +1,7 @@
 # Python
 .venv/
 .venv-shell/
+.venv-p4net/
 __pycache__/
 *.py[cod]
 .pytest_cache/

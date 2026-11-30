@@ -16,30 +16,30 @@ sudo make run LAB=06
 make controller LAB=06
 ```
 
-controller 配置完成后会暂停。在 Mininet 中运行：
+controller 配置完成后会暂停。在 P4Net 中运行：
 
 ```text
-mininet> h1 ping -c 20 10.0.0.100
+p4net> h1 ping 10.0.0.100 20
 ```
 
 VIP 同时配置在 h2、h3 的 loopback。P4 selector 使用源地址和 IPv4 identification 做 hash，同一轮 ping 的 request 应分散到两个输出端口。reply 通过单独的 member 3 返回 h1。
 
-接着观察 multicast。先启动两份一次性抓包：
+接着观察 multicast。先在 h2 和 h3 各启动一次限时抓包：
 
 ```text
-mininet> h2 tcpdump -ni h2-eth0 -c 1 'udp and dst 239.1.1.1' > /tmp/h2-mcast.log 2>&1 &
-mininet> h3 tcpdump -ni h3-eth0 -c 1 'udp and dst 239.1.1.1' > /tmp/h3-mcast.log 2>&1 &
+p4net> h2 cmd sh -c 'timeout 60 tcpdump -lni h2-eth0 -c 1 "udp and dst 239.1.1.1" > build/logs/h2-mcast.log 2>&1 &'
+p4net> h3 cmd sh -c 'timeout 60 tcpdump -lni h3-eth0 -c 1 "udp and dst 239.1.1.1" > build/logs/h3-mcast.log 2>&1 &'
 ```
 
-再由 h1 发一帧：
+用 `h2 cmd cat build/logs/h2-mcast.log` 和 `h3 cmd cat build/logs/h3-mcast.log` 确认两边都显示 `listening on`，再用系统 Python 中的 Scapy 从 h1 发一帧：
 
 ```text
-mininet> h1 python3 -c "from scapy.all import Ether,IP,UDP,sendp; sendp(Ether(dst='01:00:5e:01:01:01')/IP(dst='239.1.1.1')/UDP(dport=9000), iface='h1-eth0', verbose=False)"
-mininet> h2 cat /tmp/h2-mcast.log
-mininet> h3 cat /tmp/h3-mcast.log
+p4net> h1 cmd /usr/bin/python3 -c "from scapy.all import Ether,IP,UDP,sendp; sendp(Ether(dst='01:00:5e:01:01:01')/IP(dst='239.1.1.1')/UDP(dport=9000), iface='h1-eth0', verbose=False)"
+p4net> h2 cmd cat build/logs/h2-mcast.log
+p4net> h3 cmd cat build/logs/h3-mcast.log
 ```
 
-两个日志都应出现一帧。回到 controller 终端按回车，它会读回 member、group、端口 counter 和 multicast replicas。
+两个日志都应出现一帧。回到 controller 终端按回车，它会读回 member、group、端口 counter 和 multicast replicas。最后在 P4Net 中输入 `exit`。
 
 ## Member、Group 与 TableEntry
 

@@ -1,14 +1,14 @@
 # 环境准备
 
-教程的主环境是 Ubuntu 24.04。交换机使用 BMv2 `simple_switch_grpc`，拓扑交给 Mininet，P4 程序由 `p4c-bm2-ss` 编译。
+教程的主环境是 Ubuntu 24.04。P4Net 负责拓扑和 BMv2 `simple_switch_grpc` 的启停，P4 程序由 `p4c-bm2-ss` 编译。
 
 ## 需要的工具
 
 至少需要下面这些命令：
 
 ```text
-p4c  p4c-bm2-ss  simple_switch_grpc  mn
-python3  protoc  make  ip  ping  tcpdump  sudo
+p4c  p4c-bm2-ss  simple_switch_grpc
+python3  protoc  make  ip  ping  tcpdump  timeout  mount  unshare  sudo
 ```
 
 运行检查：
@@ -17,7 +17,7 @@ python3  protoc  make  ip  ping  tcpdump  sudo
 make check-env
 ```
 
-检查脚本只读取版本和命令路径，不会安装软件，也不会修改系统。
+`make check-env` 检查系统工具，并显示本仓库中已安装的 P4Net 版本。Ubuntu 的虚拟环境需要 `python3-venv`，实验 06 发包还需要系统 Python 的 `python3-scapy`。
 
 ## 推荐版本
 
@@ -28,7 +28,7 @@ make check-env
 | Ubuntu | 24.04 |
 | P4 compiler | 1.2.5.x |
 | BMv2 | 1.15.x |
-| Mininet | 2.3.x |
+| P4Net | 1.12.0 |
 | Python | 3.12 |
 
 小版本不完全一致通常没有关系。出现行为差异时，先记录 `p4c --version` 和 `simple_switch_grpc --version`，再对照实验中的已知限制。
@@ -37,30 +37,24 @@ make check-env
 
 ## Python 环境为何分开
 
-交互实验会用到 `p4runtime-shell==0.0.6`。它当前固定依赖 P4Runtime 1.4.1，因此放在 `.venv-shell`。
-
-后面的 Python controller 直接使用官方 `p4runtime==1.5.0` bindings，放在 `.venv`。两个环境不混装，可以避免 pip 为了解决依赖而悄悄降级。
-
-当前可以用下面的命令创建 Shell 环境：
+在仓库根目录准备环境：
 
 ```bash
 make setup
 ```
 
-脚本会打印两个环境最终安装的版本，重复执行不会重建已经存在的 venv。
+| 环境 | 用途与依赖 |
+| --- | --- |
+| `.venv-p4net` | 启动拓扑。固定 `p4net==1.12.0`，需要 `protobuf>=5.0`。 |
+| `.venv-shell` | 实验 02 的 `p4runtime-shell==0.0.6`，使用 P4Runtime 1.4.1 bindings。 |
+| `.venv` | 实验 03~07 的 Python controller，使用 `p4runtime==1.5.0` 和与其生成代码兼容的 `protobuf==3.20.3`。 |
 
-P4Runtime 1.5.0 的 Python wheel 仍由较旧的 protoc 生成，不能直接配合新版 protobuf runtime，因此 `.venv` 固定使用 `protobuf==3.20.3`。P4Runtime API 本身仍是 1.5.0。
+重复执行 `make setup` 会复用现有 venv。只准备拓扑环境时可运行 `make p4net-env`。
 
 ## 关于 sudo
 
-Mininet 创建 network namespace 和虚拟网卡时需要 root 权限。仓库脚本不会保存密码，也不会把凭据放进命令参数。实验中只对启动、停止拓扑和清理残留接口使用 `sudo`。
+P4Net 创建网络命名空间和虚拟接口时需要 root 权限。运行 `sudo make run LAB=02` 启动实验，在 `p4net>` 输入 `exit` 结束。实验的主机和交换机进程在本次运行的命名空间中，另一个终端仍可连接 `127.0.0.1:9559`。
 
-如果一次实验异常退出，可先执行：
-
-```bash
-sudo mn -c
-```
-
-仓库的统一清理入口是 `sudo make stop`，正常情况下不需要手工查杀 BMv2 进程。
+`sudo make stop` 可在另一个终端停止本仓库的实验。一份仓库同时运行一个实验。用于脚本时，可用 `sudo make run LAB=02 RUN_ARGS=--no-shell` 跳过交互终端。
 
 如果端口仍被占用、Python 依赖冲突或 RPC 返回权限错误，按[排错清单](troubleshooting.md)逐项检查。

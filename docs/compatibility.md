@@ -11,6 +11,7 @@
 | `protobuf` | 3.20.3 | 兼容官方 1.5 Python wheel 的生成方式 |
 | P4Runtime Shell | 0.0.6 | 交互式 pipeline 与 TableEntry 实验 |
 | Shell 内的 P4Runtime bindings | 1.4.1 | 由 Shell 依赖固定，不能混入主 venv |
+| P4Net | 1.12.0 | 通过外部控制器模式启动拓扑与未安装 pipeline 的 BMv2 |
 | BMv2 `simple_switch_grpc` | 1.15.x | v1model 数据面和 P4Runtime server |
 | BMv2 声明的 API version | 1.3.0 | Capabilities 的实际返回值 |
 | P4 compiler | 1.2.5.x | 本地编译。CI 固定使用 1.2.5.13 |

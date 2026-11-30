@@ -16,13 +16,13 @@ sudo make run LAB=05
 make controller LAB=05
 ```
 
-controller 配好 pipeline、路由和 meter 后会暂停。回到 Mininet：
+controller 配好 pipeline、路由和 meter 后会暂停。回到 P4Net：
 
 ```text
-mininet> h1 ping -c 5 h2
+p4net> h1 ping h2 5
 ```
 
-再回到 controller 终端按回车。两个方向都应出现非零的 packet/byte count，最后退出 Mininet。
+再回到 controller 终端按回车。两个方向都应出现非零的 packet/byte count。在 P4Net 中输入 `exit` 结束实验。
 
 ## Direct 与 indirect counter
 

@@ -21,7 +21,16 @@ jobs:
       - name: Check Python and shell files
         run: |
           python -m py_compile scripts/*.py tools/*.py p4rt/*.py labs/*/*.py tests/*.py
-          bash -n scripts/*.sh
+          for script in scripts/*.sh; do bash -n "$script" || exit; done
+      - name: Check P4Net topology definitions
+        run: |
+          make p4net-env
+          .venv-p4net/bin/python - <<'PY'
+          import runpy
+          from pathlib import Path
+          for path in sorted(Path("labs").glob("*/topology.py")):
+              runpy.run_path(str(path))["topology"].validate()
+          PY
       - name: Run unit tests
         run: python -m unittest discover -s tests -v
       - name: Check local Markdown links

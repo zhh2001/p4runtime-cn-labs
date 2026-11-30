@@ -21,11 +21,10 @@ make build LAB=01
 
 ## 连接 127.0.0.1:9559 超时
 
-先确认 Mininet 终端仍在运行，再检查监听端口和 BMv2 进程：
+先确认 P4Net 终端仍在运行。可在 `p4net>` 输入 `switches` 查看 gRPC 地址、设备 ID 和日志路径，也可在另一个终端检查监听端口：
 
 ```bash
-ss -ltn | grep 9559
-pgrep -af simple_switch_grpc
+ss -ltn 'sport = :9559'
 ```
 
 没有监听通常是拓扑未启动或 BMv2 提前退出。查看 `build/logs/s1.log`，不要直接重复启动第二份拓扑。
@@ -56,13 +55,13 @@ rm -rf .venv
 make python-env
 ```
 
-主环境固定 `p4runtime==1.5.0` 和 `protobuf==3.20.3`。Shell 使用另一套依赖，两个 venv 不能合并。
+主环境固定 `p4runtime==1.5.0` 和 `protobuf==3.20.3`。P4Net、Shell 和 Python controller 各有独立的环境。
 
 ## ping 不通，但 RPC 没报错
 
 按顺序看三件事：
 
-1. Mininet 主机是否有实验要求的静态 ARP；
+1. 主机是否有实验要求的静态 ARP，可在 P4Net 中运行 `h1 cmd ip neigh` 检查；
 2. controller 是否已经写完表项，且仍保持 primary；
 3. `build/logs/s1.log` 是否有 parser、端口或 P4Runtime 错误。
 
@@ -76,10 +75,10 @@ make python-env
 
 ## 退出后端口仍被占用
 
-先退出 Mininet CLI。异常中断时执行：
+先在 P4Net 终端输入 `exit`。终端不可用时，在本仓库根目录执行：
 
 ```bash
 sudo make stop
 ```
 
-清理后再确认 9559、9560 没有监听，且不存在 `simple_switch_grpc` 进程。若仍有残留，保留日志并检查是哪个终端启动的，不要把 `kill -9` 写进实验脚本。
+用 `ss -ltnp 'sport = :9559'` 检查监听者。`make stop` 只处理本仓库启动的实验，端口仍被占用时根据监听进程查找对应的程序。

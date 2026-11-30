@@ -89,4 +89,4 @@ index.table("route_v4")
 index.table(0x02c60dcf)  # 这里只是示意，不要硬编码实际 ID
 ```
 
-运行结束时 context manager 会关闭 stream 和 channel。回到 Mininet 终端输入 `exit`；异常退出时使用 `sudo make stop`。
+运行结束时 context manager 会关闭 stream 和 channel。回到 P4Net 终端输入 `exit`。终端不可用时使用 `sudo make stop`。
