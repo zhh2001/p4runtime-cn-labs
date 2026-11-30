@@ -33,7 +33,7 @@ make check-env
 
 遇到编译或运行结果与文档不一致时，记录 `p4c --version` 和 `simple_switch_grpc --version`，并对照该实验的已知限制。
 
-仓库实际验证过的组合和功能边界见[兼容性说明](compatibility.md)。
+教程以 P4Runtime v1.5.0 规范为依据。各工具的实测版本和功能覆盖见[兼容性说明](compatibility.md)。
 
 ## Python 环境为何分开
 

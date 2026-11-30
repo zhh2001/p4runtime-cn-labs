@@ -2,13 +2,11 @@
 
 [![check](https://github.com/zhh2001/p4runtime-cn-labs/actions/workflows/check.yml/badge.svg)](https://github.com/zhh2001/p4runtime-cn-labs/actions/workflows/check.yml)
 
-这个仓库记录我学习 P4Runtime 控制平面的过程。重点是用几个能跑起来的小实验，弄清楚 controller 怎样认识并配置一条 P4 pipeline。
+这套教程通过七个实验讲解 P4Runtime 控制平面。你将编译 P4 程序，在 P4Net 和 BMv2 环境中安装 pipeline、读写表项，并验证 Packet I/O 和控制器主备切换。
 
 教程面向了解 Ethernet、IPv4 和路由表的读者。第一次接触 P4 可以从实验 01 开始，遇到语法问题可查 [P4 中文语法指南](https://github.com/zhh2001/p4-language-guide-zh)。
 
 ## 会做哪些实验
-
-第一版包含七个实验：
 
 1. 编译一条最小 pipeline，查看 P4Info。
 2. 用 P4Runtime Shell 安装 pipeline、读写表项。
@@ -18,25 +16,13 @@
 6. 使用 ActionProfile、ECMP 和 multicast。
 7. 收发 PacketIn、PacketOut，并观察两个 controller 之间的 arbitration。
 
-代码以 Ubuntu 24.04、P4Net 和 BMv2 `simple_switch_grpc` 为主要环境。协议语义以 P4Runtime v1.5.0 为准。如果 BMv2 暂时不支持某项新能力，正文会直接标出来。
-
 ## 开始之前
 
-先检查本机工具：
+推荐在 Ubuntu 24.04 上运行实验。所需工具和版本见[环境准备](docs/setup.md)。在仓库根目录检查本机工具。
 
 ```bash
 make check-env
 ```
-
-目前使用的基准版本是：
-
-- Ubuntu 24.04
-- P4 compiler 1.2.5.x
-- BMv2 1.15.x
-- P4Net 1.12.0
-- Python 3.12
-
-详细说明见[环境准备](docs/setup.md)。如果你已经有一套能运行 P4 官方 tutorials 的环境，通常不需要重复安装。
 
 从第一个实验开始：
 
@@ -55,13 +41,13 @@ make setup
 
 然后按 [P4Runtime Shell 与 TableEntry](labs/02-table-entry/README.md) 中的双终端步骤启动 P4Net 拓扑、安装 pipeline，并写入第一组转发表项。P4Net 以外部控制器模式启动 BMv2，每个实验通过 Shell 或 Python controller 安装自己的 pipeline。
 
-完成 Shell 实验后，可以在[自己建立 P4Runtime session](labs/03-python-client/README.md)中改用 1.5.0 Python bindings，观察 arbitration、Capabilities 和 pipeline RPC 的实际消息流。
+完成 Shell 实验后，可以在[自己建立 P4Runtime session](labs/03-python-client/README.md)中用 Python bindings 观察 arbitration、Capabilities 和 pipeline RPC 的实际消息流。
 
 接下来的 [Read、Write 与逐项错误](labs/04-write-read/README.md)会直接构造 `TableEntry`，并解释一个 batch 中部分 update 失败时怎样找到真正的错误。
 
 [Counter 与 Meter](labs/05-resources/README.md)把控制面读写和真实流量接起来，比较 direct resource 与独立 extern array 的寻址方式。
 
-[Action Selector 与 Multicast](labs/06-selector-replication/README.md)继续处理间接引用、ECMP group 与 PRE，并明确区分 v1.5 bindings 可表示的字段和 BMv2 真正支持的行为。
+[Action Selector 与 Multicast](labs/06-selector-replication/README.md)使用 member/group 配置 ECMP，并通过抓包验证 PRE 的组播复制。
 
 [Packet I/O 与控制器仲裁](labs/07-stream-arbitration/README.md)把 StreamChannel 用起来：转发 PacketIn/PacketOut，并实际观察 primary、backup 和接管过程。
 
