@@ -17,23 +17,9 @@ python3  protoc  make  ip  ping  tcpdump  timeout  mount  unshare  sudo
 make check-env
 ```
 
-`make check-env` 会显示命令路径和版本。Ubuntu 上用 `sudo apt install python3-venv` 准备虚拟环境支持。实验 06 还需要通过 `sudo apt install python3-scapy` 为系统 Python 安装 Scapy。
+`make check-env` 会显示命令路径和版本。遇到编译或运行结果与文档不一致时，可以用这份输出对照[兼容性说明](compatibility.md)。该页列出了教程采用的协议规范、实测工具版本和功能覆盖。
 
-## 推荐版本
-
-本仓库优先验证以下组合：
-
-| 组件 | 版本 |
-| --- | --- |
-| Ubuntu | 24.04 |
-| P4 compiler | 1.2.5.x |
-| BMv2 | 1.15.x |
-| P4Net | 1.12.0 |
-| Python | 3.12 |
-
-遇到编译或运行结果与文档不一致时，记录 `p4c --version` 和 `simple_switch_grpc --version`，并对照该实验的已知限制。
-
-教程以 P4Runtime v1.5.0 规范为依据。各工具的实测版本和功能覆盖见[兼容性说明](compatibility.md)。
+Ubuntu 上用 `sudo apt install python3-venv` 准备虚拟环境支持。实验 06 还需要通过 `sudo apt install python3-scapy` 为系统 Python 安装 Scapy。
 
 ## Python 环境为何分开
 
@@ -43,11 +29,13 @@ make check-env
 make setup
 ```
 
-| 环境 | 用途与依赖 |
-| --- | --- |
-| `.venv-p4net` | 启动拓扑。固定 `p4net==1.12.0`，需要 `protobuf>=5.0`。 |
-| `.venv-shell` | 实验 02 的 `p4runtime-shell==0.0.6`，使用 P4Runtime 1.4.1 bindings。 |
-| `.venv` | 实验 03~07 的 Python controller，使用 `p4runtime==1.5.0` 和与其生成代码兼容的 `protobuf==3.20.3`。 |
+| 环境 | 用途 | 依赖文件 |
+| --- | --- | --- |
+| `.venv-p4net` | 启动拓扑 | [requirements-p4net.txt](../requirements-p4net.txt) |
+| `.venv-shell` | 实验 02 的 P4Runtime Shell | [requirements-shell.txt](../requirements-shell.txt) |
+| `.venv` | 实验 03~07 的 Python controller | [requirements.txt](../requirements.txt) |
+
+三个环境各自安装所需的 Protobuf 版本。
 
 重复执行 `make setup` 会复用现有 venv。只准备拓扑环境时可运行 `make p4net-env`。
 

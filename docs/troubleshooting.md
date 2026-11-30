@@ -48,13 +48,13 @@ make build LAB=03
 
 ## Python 报 Protobuf descriptor 错误
 
-Python controller 使用 `.venv` 中的解释器。用下面的命令重新安装固定版本的依赖。
+在仓库根目录恢复 Python controller 的固定依赖。
 
 ```bash
 make python-env
 ```
 
-主环境固定 `p4runtime==1.5.0` 和 `protobuf==3.20.3`。P4Net、Shell 和 Python controller 各有独立的环境。
+手动运行 controller 时使用 `.venv/bin/python`。固定版本见 [requirements.txt](../requirements.txt)。
 
 ## ping 不通，但 RPC 没报错
 

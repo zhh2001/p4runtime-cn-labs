@@ -1,6 +1,6 @@
 # 实验 03：自己建立 P4Runtime session
 
-本章用官方 P4Runtime 1.5.0 Python bindings 调用 gRPC stub，建立会话、取得 primary 权限、查询 Capabilities，再安装 pipeline 并读回 P4Info。
+本章用 P4Runtime 的 Python bindings 调用 gRPC stub，建立会话、取得 primary 权限、查询 Capabilities，再安装 pipeline 并读回 P4Info。
 
 ## 代码分工
 
@@ -21,7 +21,7 @@ make setup
 make test
 ```
 
-`.venv` 固定安装 `p4runtime==1.5.0` 和 `protobuf==3.20.3`，以兼容该 wheel 中的 Protobuf 生成代码。
+Python controller 的依赖安装在 `.venv`。工具版本见[兼容性说明](../../docs/compatibility.md)。
 
 ## 2. 启动 BMv2
 
@@ -51,13 +51,7 @@ P4Info tables：
   0x02......  IngressPipe.route_v4 (alias: route_v4)
 ```
 
-这一步涉及三个版本。
-
-- 教程依据的规范和 Python bindings 版本是 1.5.0。
-- 本教程验证的 BMv2 在 Capabilities 中返回 API 版本 1.3.0。
-- 本章 P4 程序在 `PkgInfo.version` 中声明版本 0.1.0。
-
-本章的 controller 填写 v1.5 的 `CapabilitiesRequest.device_id`。本教程验证的 BMv2 会忽略这个未知字段，返回服务器的 API 版本。
+本章使用 P4Runtime `1.5.0` 的 Python bindings，在 `CapabilitiesRequest` 中填写该版本新增的 `device_id`。本教程验证的 BMv2 会忽略这个字段，返回示例中的服务器 API 版本。`PkgInfo.version` 由 P4 程序声明，表示该 pipeline 的版本。
 
 ## 4. Session 是怎样建立的
 

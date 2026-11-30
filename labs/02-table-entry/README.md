@@ -21,7 +21,7 @@ BMv2 使用 `--no-p4` 启动。此时 gRPC service 已经可用，但交换机�
 make setup
 ```
 
-Shell 安装在 `.venv-shell`。本章固定使用 `p4runtime-shell==0.0.6` 及其依赖的 `p4runtime==1.4.1`。
+Shell 安装在 `.venv-shell`。工具版本见[兼容性说明](../../docs/compatibility.md)。
 
 ## 2. 启动交换机
 
@@ -59,7 +59,7 @@ actions()
 
 `APIVersion()` 查询 BMv2 的 `Capabilities` RPC。本文验证的 BMv2 返回 `1.3.0`。`p4info.pkg_info` 显示程序的名称和版本。`tables()` 和 `actions()` 列出从服务器读回的 P4Info 中的表名和动作名。
 
-Shell 使用 v1.4.1 bindings，查询服务器的 API 版本。v1.5.0 在 `CapabilitiesRequest` 中增加了 `device_id`。[实验 03](../03-python-client/README.md)会用 v1.5.0 bindings 显式填写 `device_id=1`。
+在[实验 03](../03-python-client/README.md)中，你会用 Python 构造 `CapabilitiesRequest` 并显式填写 `device_id=1`。
 
 ## 4. 写入 exact 表项
 

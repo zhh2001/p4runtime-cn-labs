@@ -65,7 +65,7 @@ make setup
 make check
 ```
 
-`make check` 重新编译全部 P4 程序，运行 Python 单元测试，检查脚本语法和仓库内 Markdown 链接。GitHub Actions 使用固定的 `p4lang/p4c:1.2.5.13` 编译，并检查 P4Net 拓扑和外部链接。需要 root 权限的拓扑运行验证在本机进行。
+`make check` 重新编译全部 P4 程序，运行 Python 单元测试，检查脚本语法和仓库内 Markdown 链接。GitHub Actions 还会检查 P4Net 拓扑和外部链接。需要 root 权限的拓扑运行验证在本机进行。
 
 ## 许可
 

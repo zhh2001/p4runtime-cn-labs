@@ -1,17 +1,19 @@
 # 兼容性说明
 
-下表记录本教程实测的版本组合和功能。
+本页列出教程采用的协议规范、实测工具版本和功能覆盖。
 
 ## 工具版本
 
 | 组件 | 版本 | 在仓库中的用途 |
 | --- | --- | --- |
+| Ubuntu | 24.04 | 实验运行环境 |
+| Python | 3.12 | P4Net、Shell 和 Python controller |
 | P4Runtime specification | 1.5.0 | 协议语义依据 |
 | Python `p4runtime` | 1.5.0 | controller、单元测试和 1.5 Protobuf |
 | `protobuf` | 3.20.3 | 兼容官方 1.5 Python wheel 的生成方式 |
 | P4Runtime Shell | 0.0.6 | 交互式 pipeline 与 TableEntry 实验 |
 | Shell 内的 P4Runtime bindings | 1.4.1 | 由 Shell 依赖固定，安装在 `.venv-shell` |
-| P4Net | 1.12.0 | 通过外部控制器模式启动拓扑与未安装 pipeline 的 BMv2 |
+| P4Net | 1.12.0 | 通过外部控制器模式启动拓扑与未安装 pipeline 的 BMv2。需要 `protobuf>=5.0` |
 | BMv2 `simple_switch_grpc` | 1.15.x | v1model 数据面和 P4Runtime server |
 | BMv2 声明的 API version | 1.3.0 | Capabilities 的实际返回值 |
 | P4 compiler | 1.2.5.x | 本地编译。CI 固定使用 1.2.5.13 |

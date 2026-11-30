@@ -30,8 +30,8 @@ v1.5 增加了三个与 action selector 有关的字段。
 
 每个组播 `Replica` 可以携带有序的 `backup_replicas`。支持这项能力的 target 会选择顺序最靠前且端口可用的副本。更靠前的端口恢复后会切回。本仓库通过单元测试验证该字段的 Protobuf 表示。见[组播副本规则](https://p4lang.github.io/p4runtime/spec/v1.5.0/P4Runtime-Spec.html#_multicastgroupentry)。
 
-## 版本号不能代替能力探测
+## 实测兼容性
 
-Python client 使用 1.5.0 bindings，Shell 0.0.6 使用 1.4.1 bindings。本教程验证的 BMv2 在 Capabilities 中返回 1.3.0。各项能力的实测情况见[兼容性说明](compatibility.md)。
+用 `Capabilities` 可以查询 BMv2 声明的 API 版本。工具组合和各项能力的实测情况见[兼容性说明](compatibility.md)。
 
 [实验 07](../labs/07-stream-arbitration/README.md)对照了 v1.5 的历史最高 election ID 规则与本教程 BMv2 的接管行为。
