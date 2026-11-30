@@ -22,24 +22,26 @@ controller 最后会恢复完整的双向表项。回到 P4Net 验证：
 p4net> h1 ping h2 3
 ```
 
+P4Net 应显示 `3 sent, 3 received, 0% loss`。
+
 ## TableEntry builder 做了什么
 
 `TableEntryBuilder` 不保存硬编码 ID。它先用 `P4InfoIndex` 找到 table、match field、action 和 action parameter，再把名称变成 P4Runtime 消息中的数字 ID。
 
-本章只实现实际用到的类型：
+本章的 builder 支持以下字段和编码。
 
-- unsigned `bit<W>` 的 canonical bytestring；
-- IPv4 和 MAC 字符串；
-- EXACT 与 LPM；
+- 无符号 `bit<W>` 的 canonical bytestring。
+- IPv4 和 MAC 字符串。
+- EXACT 与 LPM。
 - direct action 及其参数。
 
-例如端口 2 是 `bit<9>`，legacy padded 编码是 `00 02`，canonical 编码只发送 `02`。零值仍保留一个 `00`。对 LPM 输入 `10.0.1.99/24` 时，builder 会清掉 host bits，线上值是 `10.0.1.0/24`。
+本章的端口字段是 `bit<9>`。端口 2 的补零编码是 `00 02`，canonical 编码是 `02`，零值编码为一个 `00`。对 LPM 输入 `10.0.1.99/24` 时，builder 会清零主机位，发送 `10.0.1.0` 的字节序列，另用 `prefix_len=24` 表示前缀长度。
 
 ## Batch Write
 
 第一次 Write 包含四条 `INSERT`：两个 exact `allow_src` 和两个 LPM `route_v4`。`WriteRequest.atomicity` 使用规范要求所有 server 都支持的 `CONTINUE_ON_ERROR`。
 
-这不等于事务。server 必须尝试 batch 中的每条 update，但数据面可能看见中间状态；如果需要 all-or-none，需要 target 另外支持 `ROLLBACK_ON_ERROR` 或 `DATAPLANE_ATOMIC`。
+`CONTINUE_ON_ERROR` 会尝试每条 update，成功的操作会保留，转发中的包可能看到中间状态。另有两种可选模式。`ROLLBACK_ON_ERROR` 在失败后恢复批次开始前的状态，`DATAPLANE_ATOMIC` 让每个包只看到批次开始前或完成后的状态。
 
 ## Wildcard Read
 
@@ -56,7 +58,7 @@ default entry 不包含在这里的计数中。要读取它，需要构造 `is_d
 
 ## 为什么一个 Write 错误有三层
 
-controller 随后故意对两条已有 key 再次执行 `INSERT`。顶层 gRPC 通常只显示 `UNKNOWN`，真正有用的信息位于 trailing metadata：
+controller 随后对两个已存在的匹配键再次执行 `INSERT`。gRPC 顶层状态是 `UNKNOWN`，各项错误位于响应的 trailing metadata。
 
 ```text
 grpc-status-details-bin
@@ -73,17 +75,17 @@ Write RPC 中有 update 失败：
   update[1] ALREADY_EXISTS: ...
 ```
 
-不能只打印 `error.details()`，否则读者只会得到一条模糊的顶层错误，也不知道 batch 中究竟是哪项失败。
+排查失败项时，用 `update[i]` 对照原请求中相同位置的 update。
 
 ## CRUD 的剩余部分
 
 controller 还会依次完成：
 
-1. 用 `MODIFY` 把 h2 路由临时指向错误端口；
-2. 再次 `MODIFY` 恢复 port 2；
-3. `DELETE` h2 路由并确认表项数变成 1；
+1. 用 `MODIFY` 把 h2 路由临时指向错误端口。
+2. 再次 `MODIFY` 恢复 port 2。
+3. `DELETE` h2 路由并确认表项数变成 1。
 4. 重新 `INSERT`，确认表项数回到 2。
 
-`DELETE` 的身份由 table ID、match fields 和必要时的 priority 决定，action 内容不参与定位。实验代码为了复用同一个对象仍保留 action，BMv2 会忽略这些非 key 字段。
+删除普通表项时，服务器按 table ID、match fields 和 priority 定位。实验复用了带 action 的对象，服务器只读取用于定位的字段。
 
 在 P4Net 中输入 `exit` 后，forwarding state 随实验关闭而清除。终端不可用时使用 `sudo make stop`。

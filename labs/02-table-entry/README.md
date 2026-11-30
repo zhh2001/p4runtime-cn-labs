@@ -21,7 +21,7 @@ BMv2 使用 `--no-p4` 启动。此时 gRPC service 已经可用，但交换机�
 make setup
 ```
 
-Shell 被安装到 `.venv-shell`。当前官方 `p4runtime-shell==0.0.6` 固定依赖 `p4runtime==1.4.1`，所以它不会与后面使用 v1.5.0 bindings 的 Python controller 共用 venv。
+Shell 安装在 `.venv-shell`。本章固定使用 `p4runtime-shell==0.0.6` 及其依赖的 `p4runtime==1.4.1`。
 
 ## 2. 启动交换机
 
@@ -43,9 +43,9 @@ make shell LAB=02
 
 这条命令会先编译 `main.p4`，然后由 Shell 顺序完成：
 
-1. 打开 gRPC channel 和双向 `StreamChannel`；
-2. 发送 `MasterArbitrationUpdate`，使用 election ID `(0, 1)`；
-3. 以 `VERIFY_AND_COMMIT` 安装 P4Info 与 BMv2 JSON；
+1. 打开 gRPC channel 和双向 `StreamChannel`。
+2. 发送 `MasterArbitrationUpdate`，使用 election ID `(0, 1)`。
+3. 以 `VERIFY_AND_COMMIT` 安装 P4Info 与 BMv2 JSON。
 4. 调用 `GetForwardingPipelineConfig` 把 P4Info 读回来。
 
 进入 `P4Runtime sh >>>` 后依次输入：
@@ -53,13 +53,13 @@ make shell LAB=02
 ```python
 APIVersion()
 p4info.pkg_info
-tables
-actions
+tables()
+actions()
 ```
 
-`APIVersion()` 来自 `Capabilities` RPC，返回的是 BMv2 server 实现的 API 版本，不是 Shell package 的版本。`tables` 和 `actions` 能列出对象，说明 Shell 已经使用读回的 P4Info 建立了本地索引。
+`APIVersion()` 查询 BMv2 的 `Capabilities` RPC。本文验证的 BMv2 返回 `1.3.0`。`p4info.pkg_info` 显示程序的名称和版本。`tables()` 和 `actions()` 列出从服务器读回的 P4Info 中的表名和动作名。
 
-这里有一个有意保留的版本差异：v1.5.0 为 `CapabilitiesRequest` 增加了 `device_id`，但本章的 v1.4.1 Shell bindings 还没有这个字段。新增字段是向后兼容的，因此旧 client 仍可查询 server-wide API version。第五阶段的 Python client 会改用 v1.5.0 bindings，并显式填写 `device_id=1`。
+Shell 使用 v1.4.1 bindings，查询服务器的 API 版本。v1.5.0 在 `CapabilitiesRequest` 中增加了 `device_id`。[实验 03](../03-python-client/README.md)会用 v1.5.0 bindings 显式填写 `device_id=1`。
 
 ## 4. 写入 exact 表项
 
@@ -103,35 +103,35 @@ route_to_h2.insert()
 p4net> h1 ping h2 3
 ```
 
-现在应该能收到三次回复。只写单向 route 或漏掉一条 `allow_src`，都会让 ping 表现为不通。这也是排查控制面配置时很常见的只配了一半。
+P4Net 应显示 `3 sent, 3 received, 0% loss`。如果没有收到回复，检查请求和回包方向的 `allow_src` 与 `route_v4` 表项。
 
-`route_v4` 使用 LPM。若同时存在 `10.0.1.0/24` 和 `10.0.1.2/32`，后者对 h2 更具体，因此优先命中。LPM 的选择由 prefix length 决定，也不需要填写 `priority`。ternary 和 range 才依赖显式 priority。
+`route_v4` 按最长前缀匹配。发往 h2 的包同时匹配 `10.0.1.0/24` 和 `10.0.1.2/32` 时，优先命中 `/32`。本章的 EXACT 和 LPM 表项将 `priority` 留为 0。匹配键含 `TERNARY`、`RANGE` 或 `OPTIONAL` 的表要求非零优先级。
 
 ## 6. Read 与 default entry
 
-只给出 table ID、不填写 match fields，就是对该表做 wildcard read：
+只给出 table ID，将匹配字段留空，便可读取该表的所有普通表项。
 
 ```python
 table_entry["allow_src"].read(lambda entry: print(entry))
 table_entry["route_v4"].read(lambda entry: print(entry))
 ```
 
-default entry 要显式标记：
+读取默认表项时，设置 `is_default=True`。
 
 ```python
 default_route = table_entry["route_v4"](is_default=True)
 default_route.read(lambda entry: print(entry))
 ```
 
-它没有 match key，当前 action 是 `drop`。普通 entry 用 `INSERT` 创建、`MODIFY` 更新、`DELETE` 删除。default entry 始终存在，只能用 `MODIFY` 改 action，不能执行 `INSERT` 或 `DELETE`。
+读回的默认表项匹配键为空，action 为 `drop`。普通表项支持 `INSERT`、`MODIFY` 和 `DELETE`。本表的默认 action 可通过 `MODIFY` 更新。
 
-打印结果中的 IP、MAC 和端口最终都会变成 Protobuf `bytes`。Shell 默认启用 canonical bytestring 编码，可以这样确认：
+打印结果中的 IP、MAC 和端口使用 Protobuf `bytes`。输入下列命令可查看 Shell 是否启用 canonical bytestring 编码。
 
 ```python
 global_options["canonical_bytestrings"]
 ```
 
-值应为 `True`。controller 传的是无符号 bitstring 的最短编码，不是 Python 字符串本身。Shell 替我们完成了字符串解析和编码。
+值应为 `True`。Shell 会把输入的字符串解析为整数，并为无符号值生成最短的非空字节序列。
 
 ## 7. MODIFY 与 DELETE
 
@@ -156,7 +156,7 @@ route_to_h2.delete()
 route_to_h2.insert()
 ```
 
-在同一会话中对已经存在的 key 再执行 `insert()`，server 应返回 `ALREADY_EXISTS`，而不是悄悄覆盖旧值。
+此时再执行一次 `route_to_h2.insert()`，Shell 会显示 `ALREADY_EXISTS`。
 
 ## 8. 退出与清理
 

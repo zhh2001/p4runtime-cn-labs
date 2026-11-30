@@ -1,6 +1,6 @@
 # 实验 03：自己建立 P4Runtime session
 
-P4Runtime Shell 很适合观察对象，但它隐藏了 session 建立过程。这一章改用官方 1.5.0 Python bindings，直接调用 generated gRPC stub。目标仍然克制：成为 primary、查询 Capabilities、安装 pipeline、读回 P4Info。
+本章用官方 P4Runtime 1.5.0 Python bindings 调用 gRPC stub，建立会话、取得 primary 权限、查询 Capabilities，再安装 pipeline 并读回 P4Info。
 
 ## 代码分工
 
@@ -12,7 +12,7 @@ controller.py
     └── P4InfoIndex ───── full name / alias / ID
 ```
 
-公共代码放在仓库根目录的 `p4rt` package。它不是新的协议封装，只把每个 controller 都会重复写的连接与索引逻辑收拢起来。RPC request 仍直接使用 `p4.v1.p4runtime_pb2`。
+仓库根目录的 `p4rt` 包提供公用的连接和索引代码。controller 使用 `p4.v1.p4runtime_pb2` 中的类型构造 RPC 请求。
 
 ## 1. 准备环境
 
@@ -21,7 +21,7 @@ make setup
 make test
 ```
 
-`.venv` 安装 `p4runtime==1.5.0`，与 `.venv-shell` 完全分开。由于官方 wheel 中的 generated code 仍使用旧 protobuf descriptor API，这里固定 `protobuf==3.20.3`；如果放任 pip 安装 protobuf 7，import `p4runtime_pb2` 就会失败。
+`.venv` 固定安装 `p4runtime==1.5.0` 和 `protobuf==3.20.3`，以兼容该 wheel 中的 Protobuf 生成代码。
 
 ## 2. 启动 BMv2
 
@@ -51,42 +51,42 @@ P4Info tables：
   0x02......  IngressPipe.route_v4 (alias: route_v4)
 ```
 
-这里同时出现三个版本，不要混在一起：
+这一步涉及三个版本。
 
-- 本教程依据的规范和 Python bindings 是 1.5.0；
-- BMv2 通过 Capabilities 声明它实现的 API version，本机版本返回 1.3.0；
-- pipeline 自己的 `PkgInfo.version` 当前是 0.1.0。
+- 教程依据的规范和 Python bindings 版本是 1.5.0。
+- 本教程验证的 BMv2 在 Capabilities 中返回 API 版本 1.3.0。
+- 本章 P4 程序在 `PkgInfo.version` 中声明版本 0.1.0。
 
-minor version 的新增字段保持 wire-compatible。v1.3 server 不认识 v1.5 `CapabilitiesRequest.device_id` 时会忽略它，仍能返回 server-wide 版本。
+本章的 controller 填写 v1.5 的 `CapabilitiesRequest.device_id`。本教程验证的 BMv2 会忽略这个未知字段，返回服务器的 API 版本。
 
 ## 4. Session 是怎样建立的
 
 `P4RuntimeClient.connect()` 依次完成：
 
-1. 建立 insecure gRPC channel，并等待 channel ready；
-2. 启动双向 `StreamChannel`；
-3. 发送带有 `device_id=1`、election ID `(0, 1)` 的 `MasterArbitrationUpdate`；
+1. 建立明文 gRPC channel，等待连接就绪。
+2. 启动双向 `StreamChannel`。
+3. 发送带有 `device_id=1`、election ID `(0, 1)` 的 `MasterArbitrationUpdate`。
 4. 等待 server 回应，只有 `status.code == OK` 才把自己标为 primary。
 
-`StreamChannel` 的 request 由 queue 驱动，response 在单独线程读取。现在只有 arbitration 使用它，后面的 Packet I/O 会复用同一条 stream，而不是另开连接。
+客户端从队列发送 `StreamChannel` 请求，在单独线程读取响应。实验 07 会复用这条 stream 收发 PacketIn 和 PacketOut。
 
 ## 5. 安装并读回 pipeline
 
 `set_pipeline()` 构造 `SetForwardingPipelineConfigRequest`：
 
-- `action` 使用 `VERIFY_AND_COMMIT`；
-- `config.p4info` 来自 text-format P4Info；
-- `config.p4_device_config` 是 BMv2 JSON 的原始 bytes；
+- `action` 使用 `VERIFY_AND_COMMIT`。
+- `config.p4info` 来自 text-format P4Info。
+- `config.p4_device_config` 是 BMv2 JSON 的原始字节。
 - 写操作携带当前 primary 的 election ID。
 
-安装成功后，controller 再用 `P4INFO_AND_COOKIE` 调用 `GetForwardingPipelineConfig`。这一步验证 server 保存的配置，而不是继续相信本地文件。
+安装成功后，controller 用 `P4INFO_AND_COOKIE` 调用 `GetForwardingPipelineConfig`，读回服务器保存的 P4Info，再用读回的结果建立索引。
 
-`P4InfoIndex` 同时登记 full name、alias 和 ID，例如三种写法都指向同一张表：
+拿到 `index` 后，可以用全名、别名或 ID 查找同一张表。
 
 ```python
-index.table("IngressPipe.route_v4")
-index.table("route_v4")
-index.table(0x02c60dcf)  # 这里只是示意，不要硬编码实际 ID
+route = index.table("route_v4")
+assert index.table("IngressPipe.route_v4") == route
+assert index.table(route.id) == route
 ```
 
 运行结束时 context manager 会关闭 stream 和 channel。回到 P4Net 终端输入 `exit`。终端不可用时使用 `sudo make stop`。

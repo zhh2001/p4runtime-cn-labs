@@ -1,6 +1,6 @@
 # 实验 07：Packet I/O 与控制器仲裁
 
-这个实验不在交换机里写转发表。普通端口收到的帧一律送到 CPU port，primary controller 根据目的 MAC 再发 PacketOut。这样效率很低，却很适合看清一条 StreamChannel 上同时发生的两件事：Packet I/O 和 arbitration。
+本实验用同一条 StreamChannel 演示 Packet I/O 和仲裁。交换机把普通端口收到的帧送到 CPU port，primary controller 根据目的 MAC 选择输出端口并发送 PacketOut。
 
 ## 先跑通 Packet I/O
 
@@ -34,15 +34,15 @@ make controller LAB=07 ELECTION_ID=0,1 \
   CONTROLLER_ARGS="--name backup --promote-election-id 0,3"
 ```
 
-它收到的 arbitration status 是 `ALREADY_EXISTS`，说明同一 `(device_id, role)` 已有 primary。脚本还会绕过本地的 primary 检查，直接发一次测试 Write。BMv2 应返回 `PERMISSION_DENIED`。这条测试表项使用保留的实验 MAC，失败后不会留下状态。
+backup 收到 `ALREADY_EXISTS`，表示同一 `(device_id, role)` 已有 primary。为了验证服务器端的权限检查，脚本通过 gRPC stub 发送一次测试 Write。BMv2 应返回 `PERMISSION_DENIED`。
 
 此时再 ping，PacketIn 仍只到 primary，backup 保持安静。
 
 ## 模拟接管
 
-在 primary 终端按 `Ctrl-C`。按 v1.5 语义，StreamChannel 断开后 backup 会收到 `NOT_FOUND`，表示当前没有 primary。旧 election ID 不能直接接管，因为 server 记得见过的最高值 `(0, 2)`。脚本随后发送更大的 `(0, 3)`。
+在 primary 终端按 `Ctrl-C`。本教程验证的 BMv2 1.15 会给仍在线的 backup 发送 `OK`，先以 `(0, 1)` 将它提升为 primary。脚本随后主动把 election ID 更新为 `(0, 3)`。
 
-接管成功后，backup 会 INSERT 再 DELETE 一条测试表项，确认 Write 权限已经转移。再次执行：
+原 backup 会写入并删除一条测试表项，确认 Write 权限。看到 `接管后的 Write 已成功` 后再次执行下列命令。
 
 ```text
 p4net> h1 ping 10.0.0.2 3
@@ -50,7 +50,7 @@ p4net> h1 ping 10.0.0.2 3
 
 流量应恢复，由原 backup 打印 PacketIn/PacketOut。结束时退出 controller，再在 P4Net 中输入 `exit`。
 
-BMv2 1.15 的 Capabilities 声明 API 1.3.0，它在这里会直接返回 `OK`，先把仍在线的 `(0, 1)` 提升为 primary。这和 v1.5 的历史最高 ID 规则不同。脚本同时接受 `NOT_FOUND` 与这个旧行为，但无论收到哪一种通知，都会先把 election ID 更新到 `(0, 3)` 再恢复实验。
+按 P4Runtime v1.5，原 primary 断开后，backup 此时会收到 `NOT_FOUND`。接管需要提交不小于该设备和 role 的历史最高值 `(0, 2)` 的 election ID。脚本也接受 `NOT_FOUND`，并同样提交 `(0, 3)`。
 
 ## ControllerPacketMetadata
 
@@ -62,13 +62,12 @@ P4 程序声明了两个 `@controller_header`：
 | `packet_in` | 2 | `reason` | 8 |
 | `packet_out` | 1 | `egress_port` | 16 |
 
-ID 来自 P4Info，不是 Protobuf 字段序号。`PacketMetadata.value` 仍使用 P4Runtime canonical bytestring，例如 port 2 编码为单字节 `02`，而不是固定补齐到 16 bit。
+编解码时从 P4Info 查找 metadata ID 和位宽。`PacketMetadata.value` 使用 canonical bytestring，端口 2 编码为单字节 `02`。
 
-BMv2 的 CPU port 设为 510。它是本实验的 v1model target 约定，不等同于 PSA 定义的 controller-side `SDN_PORT_CPU`。
+本实验把 BMv2 的 CPU port 设为 510。P4 程序用这个端口把报文交给控制器。
 
 ## Arbitration 要记住的边界
 
-- StreamChannel 按 device 建立。默认 role 留空，表示完整 pipeline 权限。
-- 同一 `(device_id, role)` 最多一个 primary。backup 可以保持连接，但不能 Write 或参与默认的 Packet I/O。
-- primary 断线不会让旧的较小 election ID 自动胜出。接管者需要提交不小于历史最高值的新 ID，实际部署通常由外部 HA 系统分配它。
-- Read 不修改状态，不要求 election ID，也不要求先建立 StreamChannel。Get RPC 同样不要求 primary，本实验的 backup 用它取得 P4Info。
+- 仲裁以 `(device_id, role)` 为单位。留空的默认 role 对应整个 pipeline。
+- 默认 role 下，服务器将 PacketIn 发给 primary，只接受 primary 的 Write 和 PacketOut。
+- Read 可直接通过 gRPC 连接发起。实验里的 backup 也能用 `GetForwardingPipelineConfig` 读取 P4Info。

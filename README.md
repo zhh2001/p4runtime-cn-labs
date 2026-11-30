@@ -4,18 +4,18 @@
 
 这个仓库记录我学习 P4Runtime 控制平面的过程。重点是用几个能跑起来的小实验，弄清楚 controller 怎样认识并配置一条 P4 pipeline。
 
-教程面向已经了解 Ethernet、IPv4、路由表等基本概念的读者。没有接触过 P4 也可以从头跟，但这里不会系统讲解 P4_16 语法（P4 语法可以在 [p4-language-guide-zh](https://github.com/zhh2001/p4-language-guide-zh) 学习），只会补上实验需要的部分。
+教程面向了解 Ethernet、IPv4 和路由表的读者。第一次接触 P4 可以从实验 01 开始，遇到语法问题可查 [P4 中文语法指南](https://github.com/zhh2001/p4-language-guide-zh)。
 
 ## 会做哪些实验
 
 第一版包含七个实验：
 
-1. 编译一条最小 pipeline，查看 P4Info；
-2. 用 P4Runtime Shell 安装 pipeline、读写表项；
-3. 用 Python 建立 gRPC session；
-4. 处理 Read、Write、batch 和错误详情；
-5. 读取 counter，配置 meter；
-6. 使用 ActionProfile、ECMP 和 multicast；
+1. 编译一条最小 pipeline，查看 P4Info。
+2. 用 P4Runtime Shell 安装 pipeline、读写表项。
+3. 用 Python 建立 gRPC session。
+4. 处理 Read、Write、batch 和错误详情。
+5. 读取 counter，配置 meter。
+6. 使用 ActionProfile、ECMP 和 multicast。
 7. 收发 PacketIn、PacketOut，并观察两个 controller 之间的 arbitration。
 
 代码以 Ubuntu 24.04、P4Net 和 BMv2 `simple_switch_grpc` 为主要环境。协议语义以 P4Runtime v1.5.0 为准。如果 BMv2 暂时不支持某项新能力，正文会直接标出来。
@@ -45,7 +45,7 @@ make build LAB=01
 make inspect LAB=01
 ```
 
-实验正文见 [Pipeline 与 P4Info](labs/01-pipeline/README.md)。这一章只编译和观察文件，还不会启动交换机，也不需要 `sudo`。
+实验正文见 [Pipeline 与 P4Info](labs/01-pipeline/README.md)。本章用普通用户权限编译并查看产物。
 
 进入实验 02 前，先准备 P4Net、P4Runtime Shell 和 Python controller 的环境：
 
@@ -69,7 +69,7 @@ make setup
 
 ## 阅读方式
 
-每个实验都会给出目标、拓扑、关键代码、运行步骤和观察结果。建议先照着跑通，再回头看对应的规范章节。P4Runtime 里很多细节，例如 bytestring 编码和 primary controller 权限，只看消息结构很容易漏掉。
+每章给出运行步骤和可观察的结果。跑通后可以结合表项、计数或 RPC 输出，回读对应的规范章节。
 
 完整顺序放在[学习路线](docs/roadmap.md)，常见名称可查[术语表](docs/glossary.md)。
 
@@ -79,7 +79,7 @@ make setup
 make check
 ```
 
-它会重新编译全部 P4 程序、运行 Python 单元测试、检查脚本语法和仓库内 Markdown 链接。GitHub Actions 另用固定的 `p4lang/p4c:1.2.5.13` 编译，并检查 P4Net 拓扑与外部链接。需要 root 权限的拓扑运行验证在本机进行。
+`make check` 重新编译全部 P4 程序，运行 Python 单元测试，检查脚本语法和仓库内 Markdown 链接。GitHub Actions 使用固定的 `p4lang/p4c:1.2.5.13` 编译，并检查 P4Net 拓扑和外部链接。需要 root 权限的拓扑运行验证在本机进行。
 
 ## 许可
 

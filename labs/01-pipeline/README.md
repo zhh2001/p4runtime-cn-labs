@@ -1,6 +1,6 @@
 # 实验 01：Pipeline 与 P4Info
 
-这一章先不连接交换机。目标是编译一份最小 IPv4 pipeline，然后看看 controller 将来会拿到什么信息。
+本章编译一个最小 IPv4 转发程序，并查看控制器使用的 P4Info。
 
 ## 编译器产出了什么
 
@@ -14,8 +14,8 @@ main.p4 ── p4c-bm2-ss ──┤
 
 本实验的 pipeline 只有一张 `route_v4` 表：
 
-- 使用 IPv4 目的地址做 LPM；
-- 命中后重写源、目的 MAC，TTL 减一并选择输出端口；
+- 使用 IPv4 目的地址做 LPM。
+- 命中后重写源、目的 MAC，TTL 减一并选择输出端口。
 - 没有匹配项时丢包。
 
 完整 P4 程序在 [main.p4](main.p4)。第一次阅读时，先找到 `PacketParser`、`IngressPipe` 和最后的 `V1Switch`，其余部分暂时不用逐行研究。
@@ -58,20 +58,20 @@ prefix 0x01  action
 prefix 0x02  table
 ```
 
-ID 的高 8 bit 表示对象类型，低 24 bit 是该类型下的编号。编号由 compiler 生成，重命名对象后可能变化，因此 controller 不应该把这些十进制数字散落在代码里。后面的 Python client 会在启动时按 P4Info 名称查 ID。
+ID 的高 8 位表示对象类型，低 24 位由编译器分配。对象改名后 ID 可能变化，后续的 Python controller 会在启动时按名称从 P4Info 查找 ID。
 
-文件开头的 `pkg_info` 描述整个 P4 package，不是某个 table。其中名称和版本来自 P4 程序末尾的 `@pkginfo`，`arch: "v1model"` 则由 compiler backend 填写。
+文件开头的 `pkg_info` 描述整个 P4 package。名称和版本来自程序末尾的 `@pkginfo`，`arch: "v1model"` 由编译器后端填写。
 
 ## 3. 对照 P4 源码
 
 在 `p4info.txtpb` 中找到 `route_v4`，可以看到：
 
-- `match_fields` 对应 P4 table 的 `key`；
-- `match_type: LPM` 来自 `lpm`；
-- `action_refs` 指向允许使用的 action；
+- `match_fields` 对应 P4 table 的 `key`。
+- `match_type: LPM` 来自 `lpm`。
+- `action_refs` 指向允许使用的 action。
 - `size: 1024` 原样进入 P4Info。
 
-再找到 `rewrite_and_forward`。三个 action 参数各自拥有参数 ID、名称与 bitwidth。P4Runtime 发送的是 ID 和 bytestring，P4 源码名称并不会直接出现在 `WriteRequest` 线上。
+再找到 `rewrite_and_forward`。三个 action 参数各有 ID、名称和位宽。写入表项时，`WriteRequest` 用数字 ID 标识 action 和参数，并用 bytestring 携带参数值。
 
 ## 可以顺手试试
 

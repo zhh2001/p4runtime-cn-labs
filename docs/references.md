@@ -16,5 +16,3 @@
 - [BMv2](https://github.com/p4lang/behavioral-model)
 - [P4Runtime Shell](https://github.com/p4lang/p4runtime-shell)
 - [P4Net](https://github.com/zhh2001/p4net)
-
-官方 P4 tutorials 是很好的环境参考，但本仓库不会复制其练习正文或直接套用完整 helper。实验代码会围绕这里的拓扑和讲解单独编写。

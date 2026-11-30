@@ -22,7 +22,7 @@ controller 配好 pipeline、路由和 meter 后会暂停。回到 P4Net：
 p4net> h1 ping h2 5
 ```
 
-再回到 controller 终端按回车。两个方向都应出现非零的 packet/byte count。在 P4Net 中输入 `exit` 结束实验。
+看到 `5 sent, 5 received, 0% loss` 后，在 controller 终端按回车。对应两个端口和两条路由的计数应各增加 5 个包，byte count 也会增加。controller 还会读回 index 1 和 2 的 meter 配置。在 P4Net 中输入 `exit` 结束实验。
 
 ## Direct 与 indirect counter
 
@@ -32,8 +32,8 @@ p4net> h1 ping h2 5
 
 两者的控制面寻址也不同：
 
-- `CounterEntry` 使用 `counter_id + index`；
-- `DirectCounterEntry` 使用关联 TableEntry 的 key，不携带 direct counter ID。
+- `CounterEntry` 按 `counter_id` 和 `index` 寻址。
+- `DirectCounterEntry` 按关联 TableEntry 的匹配键寻址。
 
 本实验的 wildcard direct-counter read 只填写 `route_v4` 的 table ID，因此会返回该表所有普通 entry 的 counter data。
 
@@ -45,8 +45,8 @@ p4net> h1 ping h2 5
 cir=1000, cburst=100, pir=1000, pburst=100
 ```
 
-这里选择宽松参数，让手工 ping 保持 green。action 仍会读取 color，若为 red 则丢包。meter 的速率和 burst 单位由 P4Info `MeterSpec.unit` 决定，不能看到四个数字就默认它们一定是 bytes/s。
+P4Info 中本 meter 的 `MeterSpec.unit` 是 `PACKETS`。`cir` 和 `pir` 的单位是包/秒，`cburst` 和 `pburst` 的单位是包。上述参数足以让本章的手工 ping 保持 green。报文被标记为 red 时，action 会丢弃它。
 
-MeterEntry 不使用 `INSERT` 或 `DELETE`：cell 随 extern array 一直存在，控制面通过 `MODIFY` 改配置。未配置的 cell 使用 target 的默认行为，规范定义为始终 green。
+meter cell 随 extern array 创建，控制器通过 `MODIFY` 更新配置。规范规定 cell 的默认配置会将所有报文标记为 green。
 
-这个实验只验证语义与读写，不用 BMv2 的调度精度做性能结论。不同 target 对 token bucket、时间粒度和可选 per-color counter 的支持可能不同。
+本实验验证 meter 配置和计数行为。若要测量限速精度，需要另行控制流量和测量发包速率。
