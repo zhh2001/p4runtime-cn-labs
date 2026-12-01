@@ -28,6 +28,7 @@
 | ActionProfile member/group | 可运行 | 实验 06 使用传统 selector 编程 |
 | Multicast 与 `Replica.port` | 可运行 | 使用推荐的 `bytes port` 字段 |
 | PacketIn、PacketOut | 可运行 | v1model CPU port 固定为 510 |
+| Digest | 可运行 | DigestEntry 读写、DigestList 上报及确认前去重 |
 | primary / backup Write 权限 | 可运行 | 实测 backup 收到 `PERMISSION_DENIED` |
 | `CapabilitiesRequest.device_id` | client 已使用 | 旧 server 会按 Protobuf 兼容规则处理未知字段 |
 | `weights_disallowed` | bindings 测试 | 未向 BMv2 下发 |

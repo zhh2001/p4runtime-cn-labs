@@ -18,6 +18,7 @@
 | role | controller 管理权限的逻辑范围。未指定时使用 default role。 |
 | bytestring | Protobuf `bytes` 表示的 P4 数值，编码规则会影响匹配字段和 action 参数。 |
 | PacketIn / PacketOut | 通过 StreamChannel 在 target 与 controller 之间传递的完整数据包。 |
+| Digest | 由数据面生成的结构化记录。服务器通过 StreamChannel 将记录放在 `DigestList` 中上报。 |
 | PRE | Packet Replication Engine，负责 multicast 和 clone 等复制行为。 |
 | BMv2 | P4 的参考软件交换机 Behavioral Model version 2。 |
 | v1model | BMv2 `simple_switch` 常用的 P4 architecture。 |

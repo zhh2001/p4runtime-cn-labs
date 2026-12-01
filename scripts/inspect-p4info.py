@@ -18,9 +18,8 @@ TYPE_NAMES = {
     0x13: "direct_counter",
     0x14: "meter",
     0x15: "direct_meter",
-    0x17: "register",
-    0x18: "digest",
-    0x19: "extern",
+    0x16: "register",
+    0x17: "digest",
 }
 
 

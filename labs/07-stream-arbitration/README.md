@@ -71,3 +71,5 @@ P4 程序声明了两个 `@controller_header`：
 - 仲裁以 `(device_id, role)` 为单位。留空的默认 role 对应整个 pipeline。
 - 默认 role 下，服务器将 PacketIn 发给 primary，只接受 primary 的 Write 和 PacketOut。
 - Read 可直接通过 gRPC 连接发起。实验里的 backup 也能用 `GetForwardingPipelineConfig` 读取 P4Info。
+
+[实验 08](../08-digest/README.md)接着用 `StreamChannel` 接收和确认 Digest 事件。

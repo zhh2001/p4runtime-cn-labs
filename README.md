@@ -2,7 +2,7 @@
 
 [![check](https://github.com/zhh2001/p4runtime-cn-labs/actions/workflows/check.yml/badge.svg)](https://github.com/zhh2001/p4runtime-cn-labs/actions/workflows/check.yml)
 
-这套教程通过七个实验讲解 P4Runtime 控制平面。你将编译 P4 程序，在 [P4Net](https://github.com/zhh2001/p4net) 和 BMv2 环境中安装 pipeline、读写表项，并验证 Packet I/O 和控制器主备切换。
+这套教程通过八个实验讲解 P4Runtime 控制平面。你将编译 P4 程序，在 [P4Net](https://github.com/zhh2001/p4net) 和 BMv2 环境中安装 pipeline、读写表项，并验证 Packet I/O、控制器主备切换和 Digest 上报。
 
 教程面向了解 Ethernet、IPv4 和路由表的读者。第一次接触 P4 可以从实验 01 开始，遇到语法问题可查 [P4 中文语法指南](https://github.com/zhh2001/p4-language-guide-zh)。
 
@@ -15,6 +15,7 @@
 5. 读取 counter，配置 meter。
 6. 使用 ActionProfile、ECMP 和 multicast。
 7. 收发 PacketIn、PacketOut，并观察两个 controller 之间的 arbitration。
+8. 接收 Digest 事件，观察确认前的去重和确认后的再次上报。
 
 ## 开始之前
 
@@ -50,6 +51,8 @@ make setup
 [Action Selector 与 Multicast](labs/06-selector-replication/README.md)使用 member/group 配置 ECMP，并通过抓包验证 PRE 的组播复制。
 
 [Packet I/O 与控制器仲裁](labs/07-stream-arbitration/README.md)把 StreamChannel 用起来：转发 PacketIn/PacketOut，并实际观察 primary、backup 和接管过程。
+
+[Digest 事件上报](labs/08-digest/README.md)通过 StreamChannel 接收源 MAC 和入端口记录，并演示如何确认每个列表。
 
 完成实验后，可以用 [v1.5 变更导读](docs/p4runtime-v1.5.md)核对新字段。工具之间的版本边界见[兼容性说明](docs/compatibility.md)，遇到环境或运行问题先查[排错清单](docs/troubleshooting.md)。
 
