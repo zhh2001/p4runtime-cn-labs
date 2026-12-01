@@ -1,5 +1,11 @@
 # 更新日志
 
+## v1.2.0
+
+- 新增[实验 08：Digest 事件上报](labs/08-digest/README.md)。通过三次 `ping` 观察 `DigestList` 的首次上报、确认前去重，以及发送 `DigestListAck` 后的再次上报。
+- 修正 `make inspect` 对 P4Info 中 Register 和 Digest 对象 ID 前缀的识别。
+- 更新首页、学习路线和分享图，将实测工具版本集中到[兼容性说明](docs/compatibility.md)。
+
 ## v1.1.0
 
 - 实验 02~07 改用 P4Net 1.12.0 启动拓扑和 BMv2，移除 Mininet 依赖。Shell 和 Python controller 继续负责安装各章的 pipeline。
