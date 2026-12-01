@@ -33,7 +33,7 @@ make setup
 | --- | --- | --- |
 | `.venv-p4net` | 启动拓扑 | [requirements-p4net.txt](../requirements-p4net.txt) |
 | `.venv-shell` | 实验 02 的 P4Runtime Shell | [requirements-shell.txt](../requirements-shell.txt) |
-| `.venv` | 实验 03~07 的 Python controller | [requirements.txt](../requirements.txt) |
+| `.venv` | 实验 03~08 的 Python controller | [requirements.txt](../requirements.txt) |
 
 三个环境各自安装所需的 Protobuf 版本。
 

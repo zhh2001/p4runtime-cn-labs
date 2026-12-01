@@ -4,7 +4,7 @@ P4Runtime v1.5.0 增加了自适应负载均衡、按设备查询 Capabilities �
 
 ## Capabilities 带上 device_id
 
-`CapabilitiesRequest.device_id` 用于查询指定设备的能力。填写有效 ID 时，响应包含服务器通用能力和该设备的能力。字段留空时，响应只包含服务器通用能力。实验 03~07 的 Python client 使用下列写法。
+`CapabilitiesRequest.device_id` 用于查询指定设备的能力。填写有效 ID 时，响应包含服务器通用能力和该设备的能力。字段留空时，响应只包含服务器通用能力。教程的 Python client 使用下列写法。
 
 ```python
 request = p4runtime_pb2.CapabilitiesRequest(device_id=self.device_id)

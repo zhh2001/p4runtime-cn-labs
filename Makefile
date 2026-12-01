@@ -116,7 +116,7 @@ check: check-env p4net-env
 	@for script in scripts/*.sh; do bash -n "$$script" || exit; done
 	@python3 -m py_compile scripts/inspect-p4info.py scripts/check-markdown-links.py
 	@python3 -m py_compile tools/*.py labs/*/topology.py
-	@python3 -m py_compile p4rt/*.py labs/03-python-client/controller.py labs/04-write-read/controller.py labs/05-resources/controller.py labs/06-selector-replication/controller.py labs/07-stream-arbitration/controller.py tests/*.py
+	@python3 -m py_compile p4rt/*.py labs/*/controller.py tests/*.py
 	@$(MAKE) --no-print-directory inspect LAB=01 >/dev/null
 	@$(MAKE) --no-print-directory inspect LAB=02 >/dev/null
 	@$(MAKE) --no-print-directory inspect LAB=03 >/dev/null
@@ -124,11 +124,13 @@ check: check-env p4net-env
 	@$(MAKE) --no-print-directory inspect LAB=05 >/dev/null
 	@$(MAKE) --no-print-directory inspect LAB=06 >/dev/null
 	@$(MAKE) --no-print-directory inspect LAB=07 >/dev/null
+	@$(MAKE) --no-print-directory inspect LAB=08 >/dev/null
 	@$(MAKE) --no-print-directory test >/dev/null
 	@python3 -m json.tool build/01-pipeline/pipeline.json >/dev/null
 	@python3 scripts/inspect-p4info.py build/01-pipeline/p4info.txtpb | grep -q '^action .*0x01'
 	@python3 scripts/inspect-p4info.py build/01-pipeline/p4info.txtpb | grep -q '^table .*0x02'
 	@grep -q 'match_type: EXACT' build/02-table-entry/p4info.txtpb
 	@grep -q 'match_type: LPM' build/02-table-entry/p4info.txtpb
+	@python3 scripts/inspect-p4info.py build/08-digest/p4info.txtpb | grep -q '^digest .* source_seen_t$$'
 	@python3 scripts/check-markdown-links.py >/dev/null
 	@echo "当前检查通过。"

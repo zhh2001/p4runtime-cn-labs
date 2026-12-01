@@ -11,6 +11,7 @@
 | 05 Counter 与 Meter | 控制面如何观察并约束流量？ | CounterEntry、MeterEntry |
 | 06 Selector 与复制 | ECMP 和 multicast 在 API 中怎样表达？ | ActionProfile、PRE |
 | 07 Packet I/O 与主备 | 数据包怎样经过控制面，primary 失效后谁来接管？ | PacketIn、PacketOut、client arbitration |
+| 08 Digest 事件上报 | 交换机怎样上报结构化事件，控制器怎样确认？ | DigestEntry、DigestList、DigestListAck |
 
 ## 每个实验的完成标准
 
@@ -22,8 +23,8 @@
 - 涉及拓扑的实验关闭后会清理 BMv2、实验接口和主机命名空间。
 - 规范要求与实测有差异时，文档说明 target 的实际行为。
 
-## 不在第一版处理的内容
+## 后续阅读
 
 本教程聚焦 BMv2 上的 P4Runtime 基础实验。硬件 target、厂商 SDK、完整 PSA extern、自定义 role config 和生产环境 TLS 可另查对应规范及设备文档。
 
-七个实验完成后，继续阅读 [v1.5 变更导读](p4runtime-v1.5.md)和[兼容性说明](compatibility.md)。它们把规范新增字段与当前 BMv2 能运行的部分分开列出。
+完成这些实验后，继续阅读 [v1.5 变更导读](p4runtime-v1.5.md)和[兼容性说明](compatibility.md)。它们把规范新增字段与当前 BMv2 能运行的部分分开列出。
